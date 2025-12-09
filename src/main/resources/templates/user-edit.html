@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Edit User Details</title>
+
+    <style>
+        body {
+            background: #f4f6f9;
+            font-family: Arial, sans-serif;
+            display: flex;
+            justify-content: center;
+            padding-top: 40px;
+        }
+
+        .container {
+            background: white;
+            width: 400px;
+            padding: 30px 35px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        h2 {
+            text-align: center;
+            color: #1d4ed8;
+            margin-bottom: 20px;
+        }
+
+        label {
+            font-size: 14px;
+            font-weight: bold;
+            color: #333;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 10px;
+            margin-top: 6px;
+            margin-bottom: 15px;
+            border: 1px solid #d1d5db;
+            border-radius: 6px;
+            transition: 0.2s;
+        }
+
+        input:focus, select:focus {
+            border-color: #1d4ed8;
+            box-shadow: 0 0 5px rgba(29, 78, 216, 0.4);
+            outline: none;
+        }
+
+        .btn {
+            width: 100%;
+            background: #1d4ed8;
+            color: white;
+            padding: 12px;
+            border-radius: 6px;
+            border: none;
+            cursor: pointer;
+            font-size: 15px;
+            font-weight: bold;
+            transition: 0.2s;
+        }
+
+        .btn:hover {
+            background: #153eac;
+        }
+
+        .msg {
+            text-align: center;
+            margin-bottom: 10px;
+            font-size: 14px;
+        }
+
+        .error {
+            color: #dc2626;
+            font-weight: bold;
+        }
+
+        .success {
+            color: #16a34a;
+            font-weight: bold;
+        }
+        .link {
+            text-align: center;
+            margin-top: 10px;
+        }
+
+        .link a {
+            color: #1d4ed8;
+            text-decoration: none;
+        }
+
+        .link a:hover {
+            text-decoration: underline;
+        }
+    </style>
+
+</head>
+<body>
+
+<div class="container">
+
+    <h2>Edit Details</h2>
+
+    <form th:action="@{/user/edit}" th:object="${user}" method="post">
+        <input type="hidden" th:field="*{id}">
+
+        <label>Name</label>
+        <input type="text" th:field="*{name}" placeholder="Enter full name">
+
+        <label>Email</label>
+        <input type="email" th:field="*{email}" placeholder="Enter email">
+
+        <label>Password</label>
+        <input type="password" th:field="*{password}" placeholder="Create password">
+
+        <label>Role</label>
+        <select th:field="*{role}">
+            <option value="USER">User</option>
+            <option value="ADMIN">Admin</option>
+        </select>
+
+        <label>Address</label>
+        <input type="text" th:field="*{address}" placeholder="Enter address">
+
+        <label>Phone</label>
+        <input type="text" th:field="*{phone}" placeholder="Enter phone number">
+
+        <h4 class="msg error" th:text="${error}"></h4>
+        <h4 class="msg success" th:text="${success}"></h4>
+
+        <button type="submit" class="btn">Edit</button>
+    </form>
+</div>
+
+</body>
+</html>

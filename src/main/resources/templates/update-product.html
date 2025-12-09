@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8">
+<title>Update Product</title>
+
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        background-color: #f4f6f9;
+        padding: 30px;
+        margin: 0;
+    }
+
+    h2 {
+ text-align: center;
+        color: #1d4ed8;
+        margin-bottom: 25px;
+    }
+
+    .form-container {
+        background: white;
+        width: 550px;
+        margin: auto;
+        padding: 45px;
+        border-radius: 8px;
+        box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+    }
+
+    label {
+        display: block;
+        margin-top: 12px;
+        font-weight: bold;
+        color: #555;
+    }
+
+    input[type="text"], 
+    input[type="number"], 
+    input[type="file"] {
+        width: 100%;
+        padding: 10px;
+        margin-top: 6px;
+        border: 1px solid #ccc;
+        border-radius: 6px;
+        font-size: 15px;
+    }
+
+    input[type="submit"] {
+        margin-top: 18px;
+        width: 100%;
+        background-color: #1a73e8;
+        color: white;
+        padding: 12px;
+        border: none;
+        font-size: 16px;
+        font-weight: bold;
+        border-radius: 6px;
+        cursor: pointer;
+        transition: 0.2s ease;
+    }
+
+    input[type="submit"]:hover {
+        background-color: #155bb5;
+    }
+
+    .current-img {
+        margin-top: 10px;
+    }
+
+    .current-img img {
+        width: 150px;
+        border-radius: 6px;
+        margin-top: 8px;
+        border: 1px solid #ddd;
+    }
+
+    .message {
+        text-align: center;
+        margin-top: 10px;
+        color: green;
+        font-weight: bold;
+    }
+</style>
+
+</head>
+<body>
+
+<div class="form-container">
+<h2>Update Product</h2>
+<form th:action="@{/admin/update-product}" th:object="${product}" method="post" enctype="multipart/form-data">
+
+    <label>Product Name</label>
+    <input type="text" th:field="*{name}" required>
+
+    <label>Product Price</label>
+    <input type="number" th:field="*{price}" step="0.01" required>
+
+    <label>Product Description</label>
+    <input type="text" th:field="*{description}" required>
+
+    <label>Product Quantity</label>
+    <input type="number" th:field="*{qty}" required>
+
+    <label>Product Category</label>
+    <input type="text" th:field="*{category}" required>
+
+    <!-- Current Image -->
+    <div class="current-img" th:if="${product.image != null and product.image != ''}">
+        <label>Current Image</label>
+        <img th:src="@{'/uploads/' + ${product.image}}">
+    </div>
+
+    <label>Upload New Image</label>
+    <input type="file" name="productImage" accept="image/*">
+
+    <input type="hidden" th:field="*{id}">
+
+    <div class="message" th:text="${msg}"></div>
+
+    <input type="submit" value="Update Product">
+
+</form>
+
+</div>
+
+</body>
+</html>

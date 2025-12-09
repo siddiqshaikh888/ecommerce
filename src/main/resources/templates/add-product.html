@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8">
+<title>Add Product</title>
+
+<style>
+    body {
+        background: #f4f6f9;
+        font-family: Arial, sans-serif;
+        display: flex;
+        justify-content: center;
+        padding-top: 40px;
+    }
+
+    .container {
+        width: 450px;
+        background: white;
+        padding: 30px 35px;
+        border-radius: 12px;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+    }
+
+    h2 {
+        text-align: center;
+        color: #1d4ed8;
+        margin-bottom: 25px;
+    }
+
+    label {
+        font-size: 14px;
+        font-weight: bold;
+        color: #333;
+    }
+
+    input[type="text"],
+    input[type="number"],
+    input[type="file"] {
+        width: 100%;
+        padding: 10px;
+        margin-top: 6px;
+        margin-bottom: 15px;
+        border: 1px solid #d1d5db;
+        border-radius: 6px;
+        transition: 0.2s;
+    }
+
+    input:focus {
+        border-color: #1d4ed8;
+        box-shadow: 0 0 5px rgba(29, 78, 216, 0.4);
+        outline: none;
+    }
+
+    .btn {
+        width: 100%;
+        background: #1d4ed8;
+        color: white;
+        padding: 12px;
+        border-radius: 6px;
+        border: none;
+        cursor: pointer;
+        font-size: 15px;
+        font-weight: bold;
+        transition: 0.2s;
+    }
+
+    .btn:hover {
+        background: #153eac;
+    }
+
+    h3 {
+        text-align: center;
+        color: green;
+        margin-bottom: 10px;
+    }
+</style>
+
+</head>
+<body>
+
+<div class="container">
+
+    <h2>Add New Product</h2>
+
+    <form th:action="@{/admin/add-product}" 
+          th:object="${product}" 
+          method="post" 
+          enctype="multipart/form-data">
+
+        <label>Product Name</label>
+        <input type="text" th:field="*{name}" placeholder="Enter product name">
+
+        <label>Product Price</label>
+        <input type="number" th:field="*{price}" placeholder="Enter price">
+
+        <label>Product Description</label>
+        <input type="text" th:field="*{description}" placeholder="Enter description">
+
+        <label>Product Quantity</label>
+        <input type="number" th:field="*{qty}" placeholder="Enter quantity">
+
+        <label>Product Category</label>
+        <input type="text" th:field="*{category}" placeholder="Enter category">
+
+        <label>Product Image</label>
+        <input type="file" name="productImage" accept="image/*">
+
+        <h3 th:text="${msg}"></h3>
+
+        <button type="submit" class="btn">Add Product</button>
+
+    </form>
+
+</div>
+
+</body>
+</html>
