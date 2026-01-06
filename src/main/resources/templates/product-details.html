@@ -4,24 +4,38 @@
     <meta charset="UTF-8">
     <title>Product Details</title>
 
-    <!-- Tailwind CSS CDN -->
+    <!-- Load Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
-
     <script>
         tailwind.config = {
             theme: {
                 extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
                     colors: {
-                        primary: "#1E40AF",
-                        accent: "#F59E0B",
+                        'primary-blue': '#1D4ED8',
+                        'accent-orange': '#F59E0B',
+                        'bg-light': '#F9FAFB',
                     }
                 }
             }
         }
     </script>
+    <style>
+    .btn {
+            background: orange;
+            color: white;
+            padding: 12px 20px;
+            border-radius: 6px;
+            text-decoration: none;
+            margin-top: 20px;
+            display: inline-block;
+        }
+    </style>
 </head>
 <body class="bg-white-100">
- <header class="sticky top-0 z-50 shadow-md bg-white">
+   <header class="sticky top-0 z-50 shadow-md bg-white">
     <nav class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="flex justify-between items-center h-16">
 
@@ -30,18 +44,7 @@
                 Ecom<span class="text-accent-orange">Store</span>
             </a>
 
-            <!-- Search Bar -->
-            <div class="hidden md:flex flex-grow max-w-lg mx-8">
-                <div class="w-full relative">
-                    <input type="text" placeholder="Search products..."
-                           class="w-full py-2 pl-10 pr-4 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-blue">
-                    <svg class="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-gray-400"
-                         fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                              d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
-                    </svg>
-                </div>
-            </div>
+           
 
             <!-- Right Side -->
             <div class="flex items-center space-x-6">
@@ -58,12 +61,19 @@
                 <!-- If logged in -->
                 <div th:if="${session.loggedUser != null}" class="flex items-center space-x-4">
                     <span>Hello, <span th:text="${session.loggedUser.name}" class="font-bold text-primary-blue">User</span></span>
-
+							
+				<span th:if="${session.loggedUser.role == 'ADMIN'}"> 			
+                    <a th:href="@{/admin/dashboard}" 
+                       class="px-4 py-2 bg-primary-blue text-white rounded-lg hover:bg-blue-700 shadow-md">
+                        Admin Dashboard
+                    </a>
+				</span>
+				<span th:if="${session.loggedUser.role == 'USER'}"> 			
                     <a th:href="@{/user/dashboard}" 
                        class="px-4 py-2 bg-primary-blue text-white rounded-lg hover:bg-blue-700 shadow-md">
                         Profile
                     </a>
-
+				</span>
                     <a th:href="@{/logout}" 
                        class="px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 shadow-md">
                         Logout
@@ -148,9 +158,11 @@
                 </p>
 
                 <!-- Add to Cart Button -->
-                <button class="px-6 py-3 bg-accent text-white font-semibold rounded-lg shadow-md hover:bg-yellow-600 transition duration-300">
+                <a th:href="@{'/cart/add?productId=' + ${product.id}}">
+                <button class="btn">
                     Add to Cart
                 </button>
+                </a>
 
             </div>
         </div>

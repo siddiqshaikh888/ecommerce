@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8">
+<title>My Orders</title>
+
+<style>
+    body {
+        font-family: Arial, Helvetica, sans-serif;
+        background-color: #f4f6f9;
+        margin: 0;
+        padding: 0;
+    }
+
+    .container {
+        max-width: 900px;
+        margin: 40px auto;
+        background: #ffffff;
+        padding: 25px;
+        border-radius: 8px;
+        box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+    }
+
+    h2 {
+        text-align: center;
+        margin-bottom: 25px;
+        color: #333;
+    }
+
+    table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+    thead {
+        background-color: #007bff;
+        color: white;
+    }
+
+    th, td {
+        padding: 12px 15px;
+        text-align: center;
+    }
+
+    th {
+        font-weight: bold;
+        text-transform: uppercase;
+        font-size: 14px;
+    }
+
+    tr {
+        border-bottom: 1px solid #ddd;
+    }
+
+    tbody tr:hover {
+        background-color: #f1f1f1;
+    }
+
+    .status {
+        padding: 6px 10px;
+        border-radius: 4px;
+        font-size: 13px;
+        font-weight: bold;
+    }
+
+    .status.PENDING {
+        background-color: #ffc107;
+        color: #000;
+    }
+
+    .status.COMPLETED {
+        background-color: #28a745;
+        color: #fff;
+    }
+
+    .status.CANCELLED {
+        background-color: #dc3545;
+        color: #fff;
+    }
+
+    .empty-msg {
+        text-align: center;
+        color: #888;
+        padding: 20px;
+    }
+</style>
+
+</head>
+
+<body>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css">
+<a href="/user/dashboard"><h3><i class="bi bi-arrow-bar-left"></i>BACK</h3></a>
+
+<div class="container">
+    <h2>My Orders</h2>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Order ID</th>
+                <th>Date</th>
+                <th>Total</th>
+                <th>Status</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            <tr th:each="order : ${orders}">
+                <td th:text="${order.id}"></td>
+                <td th:text="${order.orderDate}"></td>
+                <td>₹ <span th:text="${order.totalAmount}"></span></td>
+                <td>
+                    <span th:text="${order.status}"
+                          th:class="'status ' + ${order.status}">
+                    </span>
+                </td>
+            </tr>
+
+            <!-- If no orders -->
+            <tr th:if="${orders == null or #lists.isEmpty(orders)}">
+                <td colspan="4" class="empty-msg">
+                    You have no orders yet.
+                </td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+
+</body>
+</html>

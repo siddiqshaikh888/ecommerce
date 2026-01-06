@@ -1,7 +1,12 @@
 package com.spring.controller;
 import com.spring.repository.ProductRepository;
-
+import com.spring.repository.UserRepository;
 import jakarta.servlet.http.HttpSession;
+import jakarta.validation.Valid;
+
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.PageRequest;
 
 import java.io.File;
 import java.util.List;
@@ -10,6 +15,7 @@ import java.util.Optional;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
+import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -23,8 +29,14 @@ import com.spring.entity.User;
 @Controller
 public class ProductController {
 
+    private final UserRepository userRepository;
+
 	@Autowired
     ProductRepository productRepository;
+
+    ProductController(UserRepository userRepository) {
+        this.userRepository = userRepository;
+    }
 
 	@GetMapping("/admin/add-product")
 	public String addProductPage(Model model) {
@@ -33,31 +45,36 @@ public class ProductController {
 	}
 	
 	@PostMapping("/admin/add-product")
-	public String addProduct(@ModelAttribute("product") Product product,
-	                         @RequestParam("productImage") MultipartFile file, HttpSession session) {
-		
-		User admin = (User) session.getAttribute("loggedUser");
-		product.setAddedBy(admin);
-		
-		
-	    try {
-	        // Correct path
-	        String uploadPath = "C:/ecommerce/uploads/";
+	public String addProduct(
+	        @Valid @ModelAttribute("product") Product product,
+	        BindingResult result,
+	        @RequestParam("productImage") MultipartFile file,
+	        HttpSession session) {
 
-	        // Create folder if not exists
+	    User admin = (User) session.getAttribute("loggedUser");
+	    if (admin == null) {
+	        return "redirect:/login";
+	    }
+	    product.setAddedBy(admin);
+
+	    if (result.hasErrors()) {
+	        return "add-product";
+	    }
+
+	    try {
+	        String uploadPath = "/var/app/current/uploads/";
 	        File directory = new File(uploadPath);
 	        if (!directory.exists()) {
 	            directory.mkdirs();
 	        }
 
-	        // Save uploaded file
 	        if (!file.isEmpty()) {
-	            String fileName = System.currentTimeMillis() + "_" + file.getOriginalFilename();
-	            File saveFile = new File(uploadPath + fileName);
-
-	            file.transferTo(saveFile);  // save image to folder
-
-	            product.setImage(fileName);  // store filename in DB
+	            String originalName = file.getOriginalFilename().replaceAll("\\s+", "_");
+	            String fileName = System.currentTimeMillis() + "_" + originalName;
+	            file.transferTo(new File(uploadPath + fileName));
+	            product.setImage(fileName);
+	        } else {
+	            product.setImage("default.png");
 	        }
 
 	        productRepository.save(product);
@@ -68,14 +85,28 @@ public class ProductController {
 
 	    return "redirect:/products";
 	}
+	
+	
+
 
 
 	
 	@GetMapping("/products")
-	public String allProducts(Model model) {
-		model.addAttribute("products", productRepository.findAll());
-		return "products";
+	public String viewProducts(
+	        @RequestParam(defaultValue = "0") int page,
+	        @RequestParam(defaultValue = "4") int size,
+	        Model model) {
+
+	    Pageable pageable = PageRequest.of(page, size);
+	    Page<Product> productPage = productRepository.findAll(pageable);
+
+	    model.addAttribute("productPage", productPage);
+	    model.addAttribute("currentPage", page);
+	    model.addAttribute("totalPages", productPage.getTotalPages());
+
+	    return "products";
 	}
+
 	
 	@GetMapping("/admin/update-product")
 	public String updateProductPage(@RequestParam("id") int id, Model model) {
@@ -93,7 +124,9 @@ public class ProductController {
 	                            @RequestParam("productImage") MultipartFile file) {
 
 	    try {
-	        String uploadPath = "C:/ecommerce/uploads/";
+	        //String uploadPath = "C:/ecommerce/uploads/";   //for localhost
+	        String uploadPath = "/var/app/current/uploads/"; //for live server
+
 
 	        // Create folder if not exists
 	        File directory = new File(uploadPath);
@@ -149,7 +182,15 @@ public class ProductController {
 		return "manage-products";
 	}
 	
-
+	@GetMapping("/admin/delete-product")
+	public String updateProductPage(@RequestParam("id") int id) {
+		Product productById = productRepository.findById(id).orElse(null);
+		if(productById==null) {
+			return "redirect:/admin/manage-products";
+		}
+		productRepository.delete(productById);
+	return "redirect:/admin/manage-products";
+	}
 	
 	
 }

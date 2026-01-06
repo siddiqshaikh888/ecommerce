@@ -43,9 +43,11 @@
         <!-- Total -->
         <div class="text-right mt-6">
             <h2 class="text-2xl font-semibold">Total: ₹<span th:text="${total}"></span></h2>
-            <button class="mt-4 px-6 py-3 bg-green-600 text-white rounded-lg hover:bg-green-700">
+            <form th:action="@{/order/place}" method="post">
+            <button class="mt-4 px-6 py-3 bg-green-600 text-white rounded-lg hover:bg-green-700" type="submit">
                 Proceed to Checkout
             </button>
+            </form>
         </div>
     </div>
 

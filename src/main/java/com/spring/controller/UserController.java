@@ -1,12 +1,12 @@
 package com.spring.controller;
 
-import java.beans.Encoder;
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
+import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -17,6 +17,8 @@ import com.spring.repository.ProductRepository;
 import com.spring.repository.UserRepository;
 
 import jakarta.servlet.http.HttpSession;
+import jakarta.validation.Valid;
+
 import org.springframework.web.bind.annotation.RequestParam;
 
 
@@ -44,16 +46,30 @@ public class UserController {
 	}
 
 	@PostMapping("/register")
-	public String registerUser(@ModelAttribute("user") User user, Model model) {
-		if(userRepository.findByEmail(user.getEmail()) !=null ) {
-			model.addAttribute("error", "User with this Email already exists");
-		}else {
-			user.setPassword(encoder.encode(user.getPassword()));
-			userRepository.save(user);
-			model.addAttribute("success","User Registered Succefully");
-		}
-		return "register";
+	public String registerUser(
+			@Valid @ModelAttribute("user") User user,
+	        BindingResult result,
+	        Model model) {
+
+	    // 1. Validation errors
+	    if (result.hasErrors()) {
+	        return "register";
+	    }
+
+	    // 2. Email already exists check
+	    if (userRepository.findByEmail(user.getEmail()) != null) {
+	        result.rejectValue("email", "error.user", "User with this email already exists");
+	        return "register";
+	    }
+
+	    // 3. Save user
+	    user.setPassword(encoder.encode(user.getPassword()));
+	    userRepository.save(user);
+
+	    model.addAttribute("success", "User registered successfully");
+	    return "register";
 	}
+
 	
 	@GetMapping("/login")
 	public String loginPage(Model model) {
@@ -108,6 +124,7 @@ public class UserController {
 	
 	@PostMapping("/user/edit")
 	public String saveEdit(@ModelAttribute("user") User user) {
+		user.setPassword(encoder.encode(user.getPassword()));
 		userRepository.save(user);
 		return "dashboard";
 	}

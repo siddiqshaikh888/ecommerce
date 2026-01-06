@@ -73,34 +73,47 @@
         color: green;
         margin-bottom: 10px;
     }
+    .text-danger{
+            color:red;
+            font-size:15px;
+            margin-bottom:10px;
+            padding:0;
+        }
 </style>
 
 </head>
 <body>
 
+
 <div class="container">
+
 
     <h2>Add New Product</h2>
 
     <form th:action="@{/admin/add-product}" 
-          th:object="${product}" 
+          th:object="${product}"
           method="post" 
           enctype="multipart/form-data">
 
         <label>Product Name</label>
         <input type="text" th:field="*{name}" placeholder="Enter product name">
+        <span th:if="${#fields.hasErrors('name')}" th:errors="*{name}" class="text-danger"></span><br>
 
         <label>Product Price</label>
         <input type="number" th:field="*{price}" placeholder="Enter price">
+        <span th:if="${#fields.hasErrors('price')}" th:errors="*{price}" class="text-danger"></span><br>
 
         <label>Product Description</label>
         <input type="text" th:field="*{description}" placeholder="Enter description">
+        <span th:if="${#fields.hasErrors('description')}" th:errors="*{description}" class="text-danger"></span><br>
 
         <label>Product Quantity</label>
         <input type="number" th:field="*{qty}" placeholder="Enter quantity">
+        <span th:if="${#fields.hasErrors('qty')}" th:errors="*{qty}" class="text-danger"></span><br>
 
         <label>Product Category</label>
         <input type="text" th:field="*{category}" placeholder="Enter category">
+        <span th:if="${#fields.hasErrors('category')}" th:errors="*{category}" class="text-danger"></span><br>
 
         <label>Product Image</label>
         <input type="file" name="productImage" accept="image/*">
